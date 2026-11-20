@@ -12,6 +12,10 @@ import org.apache.http.message.TokenParser;
 import org.apache.http.util.Args;
 import org.apache.http.util.CharArrayBuffer;
 
+import java.util.stream.Collectors;
+import java.util.Collections;
+import java.net.URI;
+
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -22,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -47,6 +52,7 @@ public class HTTPReqRes implements Cloneable {
     private byte[] response;
     private List<String> headers_req; // the headers of the request
     private List<String> headers_resp; // the headers of the response
+    private int status;
 
     /**
      * Instantiate an HTTPReqRes element
@@ -120,6 +126,86 @@ public class HTTPReqRes implements Cloneable {
 
         instances++;
     }
+
+
+    /**
+     * Instantiate an HTTPReqRes from raw data, per chiamata API
+     */
+    public HTTPReqRes(String url, String host, int port, String protocol,
+                    String requestBody, String responseBody,
+                    Map<String, String> requestHeaders,
+                    Map<String, String> responseHeaders,
+                    int status, String statusText) {
+        this.isRequest = true;
+        this.isResponse = true;
+
+        this.request_url = url;
+        this.setHost(host);
+        this.setPort(port);
+        this.setProtocol(protocol);
+        this.setStatus(status);
+
+        URI parsedUri = URI.create(url);
+        String path = parsedUri.getRawPath();
+        if (path == null || path.isEmpty()) path = "/";
+        String query = parsedUri.getRawQuery();
+        String requestLine = "GET " + path + (query != null ? "?" + query : "") + " HTTP/1.1";
+
+        // building request (request line + header + riga vuota + body) 
+        List<String> reqHeaderLines = (requestHeaders != null ? requestHeaders : Collections.<String, String>emptyMap())
+                .entrySet().stream()
+                .map(e -> e.getKey() + ": " + e.getValue())
+                .collect(Collectors.toList());
+
+        StringBuilder reqBuilder = new StringBuilder();
+        reqBuilder.append(requestLine).append("\r\n");
+        for (String h : reqHeaderLines) reqBuilder.append(h).append("\r\n");
+        reqBuilder.append("\r\n");
+
+        byte[] reqHeaderBytes = reqBuilder.toString().getBytes(StandardCharsets.UTF_8);
+        byte[] reqBodyBytes = requestBody != null ? requestBody.getBytes(StandardCharsets.UTF_8) : new byte[0];
+
+        byte[] rawRequest = new byte[reqHeaderBytes.length + reqBodyBytes.length];
+        System.arraycopy(reqHeaderBytes, 0, rawRequest, 0, reqHeaderBytes.length);
+        System.arraycopy(reqBodyBytes, 0, rawRequest, reqHeaderBytes.length, reqBodyBytes.length);
+
+        this.setRequest(rawRequest);
+        this.body_offset_req = reqBodyBytes.length > 0 ? reqHeaderBytes.length : 0;
+
+        this.headers_req = new ArrayList<>();
+        this.headers_req.add(requestLine);
+        this.headers_req.addAll(reqHeaderLines);
+
+        //building response (status line + header + riga vuota + body) 
+        String statusLine = "HTTP/1.1 " + status + " " + (statusText != null ? statusText : "");
+
+        List<String> respHeaderLines = (responseHeaders != null ? responseHeaders : Collections.<String, String>emptyMap())
+                .entrySet().stream()
+                .map(e -> e.getKey() + ": " + e.getValue())
+                .collect(Collectors.toList());
+
+        StringBuilder respBuilder = new StringBuilder();
+        respBuilder.append(statusLine).append("\r\n");
+        for (String h : respHeaderLines) respBuilder.append(h).append("\r\n");
+        respBuilder.append("\r\n");
+
+        byte[] respHeaderBytes = respBuilder.toString().getBytes(StandardCharsets.UTF_8);
+        byte[] respBodyBytes = responseBody.getBytes(StandardCharsets.UTF_8);
+
+        byte[] rawResponse = new byte[respHeaderBytes.length + respBodyBytes.length];
+        System.arraycopy(respHeaderBytes, 0, rawResponse, 0, respHeaderBytes.length);
+        System.arraycopy(respBodyBytes, 0, rawResponse, respHeaderBytes.length, respBodyBytes.length);
+
+        this.setResponse(rawResponse);
+        this.body_offset_resp = respHeaderBytes.length;
+
+        this.headers_resp = new ArrayList<>();
+        this.headers_resp.add(statusLine);
+        this.headers_resp.addAll(respHeaderLines);
+
+        instances++;
+    }
+
 
     /**
      * Function taken from URLEncodedUtils and edited
@@ -351,6 +437,14 @@ public class HTTPReqRes implements Cloneable {
         this.request = request;
     }
 
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
     /**
      * Get the original un-edited response message
      *

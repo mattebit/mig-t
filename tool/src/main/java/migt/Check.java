@@ -263,7 +263,7 @@ public class Check extends Module {
 
         switch (this.in) {
             case URL:
-                if (!isRequest) {
+                if (!isRequest & !message.isRequest) {
                     throw new ParsingException("Searching URL in response");
                 }
                 msg_str = message.getUrlHeader();
