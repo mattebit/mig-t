@@ -30,6 +30,8 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.stream.Collectors;
+import java.time.Instant;
+
 
 @Service
 public class TestService {
@@ -117,6 +119,7 @@ public class TestService {
             String msgDefJson = readClasspathResource(TESTDATA_BASE + "msg_def.json");
 
             List<MessageType> messageTypes = Tools.readMsgTypesFromJson(msgDefJson);
+            
         
             HTTPReqRes msg = new HTTPReqRes(
                 capture.getUrl(),
@@ -135,9 +138,10 @@ public class TestService {
 
             List<HTTPReqRes> capturedMessages = new ArrayList<>();
     
-            capturedMessages.add(msg);
+            capturedMessages.add(msg);            
 
-            List<Resource> testFiles = listTestFiles(modalita, capture.getProtocol());
+            String pathToTests = capture.getProtocol() + "/" + capture.getEntityFederationType() + "/" + capture.getType() ;
+            List<Resource> testFiles = listTestFiles(modalita, pathToTests);
             
             for (Resource testFile : testFiles) {
 
@@ -150,9 +154,33 @@ public class TestService {
                 for (int i = 0; i < testsArr.length(); i++) {
                     JSONObject testJson = testsArr.getJSONObject(i).getJSONObject("test");
                     if ("active".equalsIgnoreCase(testJson.optString("type"))) {
-                        continue;   // richiedono sessioni e più messaggi: non eseguibili con un solo messaggio
+                        continue;   
                     }
                     try {
+                        String url = capture.getUrl();
+                        String target = "/.well-known"; 
+
+                        int index = url.indexOf(target);
+                        if (index != -1) {
+                            url = url.substring(0, index);
+                        }
+                        String rawJsonString = testJson.toString();
+                        if (rawJsonString.contains("{Sender}")) {
+                            rawJsonString = rawJsonString.replace("{Sender}", url);
+                            testJson = new JSONObject(rawJsonString); 
+                        } else if (rawJsonString.contains("{entity_id}")) {
+                            rawJsonString = rawJsonString.replace("{entity_id}", url);
+                            testJson = new JSONObject(rawJsonString); 
+                        } else if (rawJsonString.contains("{subordinate_entity_id}")) {
+                            rawJsonString = rawJsonString.replace("{subordinate_entity_id}", url);
+                            testJson = new JSONObject(rawJsonString); 
+                        } else if (rawJsonString.contains("{now()}")) {
+                            rawJsonString = rawJsonString.replace("{now()}", String.valueOf(Instant.now().getEpochSecond()));
+                            testJson = new JSONObject(rawJsonString);
+                        }
+                        
+                        String positionJWT = testJson.optString("position");
+                       // log.info(testJson.toString());
                         Test test = new Test(testJson, messageTypes);
                         //log.info("Eseguo test: {} | message types: {}", testJson.optString("name"),testJson.optJSONArray("operations"));
                         boolean passed = test.execute(capturedMessages, messageTypes);
@@ -166,7 +194,8 @@ public class TestService {
                                 test.getDescription(),
                                 true,
                                 "passive",
-                                (passed ? "PASSED" : "FAILED") + note
+                                (passed ? "PASSED" : "FAILED") + note,
+                                positionJWT
                         ));
 
                         totalCount++;
@@ -174,17 +203,17 @@ public class TestService {
                     } catch (Throwable e) {
                         log.error("Errore nel test '{}'",  testJson.optString("name"), e);
                         outcomes.add(new TestOutcome( testJson.optString("name"), null, false, "passive",
-                                "ERRORE: " + e.getMessage()));
+                                "ERRORE: " + e.getMessage(), testJson.optString("position")));
                     }
                 }
             }
 
         } catch (IOException e) {
             outcomes.add(new TestOutcome("errore", null, false, null,
-                    "Errore di lettura dei file di test: " + e.getMessage()));
+                    "Errore di lettura dei file di test: " + e.getMessage(), null));
         } catch (Exception e) {
             outcomes.add(new TestOutcome("errore", null, false, null,
-                    "Errore durante l'esecuzione dei test: " + e.getMessage()));
+                    "Errore durante l'esecuzione dei test: " + e.getMessage(), null));
         }
 
         String summary = totalCount == 0
@@ -203,9 +232,9 @@ public class TestService {
     }
  
     //legge i file di test
-    private List<Resource> listTestFiles(String modalita, String protocol) throws IOException {
+    private List<Resource> listTestFiles(String modalita, String pathToTests) throws IOException {
         ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-        Resource[] all = resolver.getResources("classpath:" + TESTDATA_BASE + "tests/" +protocol+"/*.json");
+        Resource[] all = resolver.getResources("classpath:" + TESTDATA_BASE + "tests/" +pathToTests+"/*.json");
         log.info("File di test trovati sul classpath: {}",
          Arrays.stream(all).map(Resource::getFilename).toList());
         Arrays.sort(all, (a, b) -> a.getFilename().compareTo(b.getFilename()));

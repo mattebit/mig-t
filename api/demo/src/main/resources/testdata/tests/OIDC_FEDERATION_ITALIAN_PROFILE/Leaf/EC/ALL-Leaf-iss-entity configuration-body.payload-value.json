@@ -1,0 +1,40 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the Entity configuration contain the iss claim as {Sender}",
+        "description": "In this test, an issued Entity configuration must be taken, decrypted and the presence of the iss claim as {Sender}is checked",
+        "type": "passive",
+        "position": "body",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration response RP",
+            "decode operations": [
+              {
+                "from": "body",
+                "type": "jwt",
+                "decode regex": "[^\\r\\n]*",
+                "checks": [
+                  {
+                    "in": "payload",
+                    "check": "iss",
+                    "is": "ciao"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "result": "correct flow session0"
+    }
+  ]
+}

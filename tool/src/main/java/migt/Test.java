@@ -37,6 +37,7 @@ public class Test {
     String name;
     String description;
     List<String> mandatory_keys = new ArrayList<>();
+    String position;
 
     /**
      * Empty constructor for tests
@@ -55,6 +56,7 @@ public class Test {
         description = test_json.getString("description");
         name = test_json.getString("name");
         setType(test_json.getString("type"));
+        position = test_json.getString("position");
 
         Iterator<String> keys = test_json.keys();
 
@@ -71,6 +73,7 @@ public class Test {
                 case "name":
                 case "type":
                 case "description":
+                case "position":
                 case "result":
                 case "operations":
                 case "sessions":
@@ -139,6 +142,7 @@ public class Test {
         this.resultSession = "";
         this.name = "";
         this.description = "";
+        this.position = "";
         this.operations = new ArrayList<>();
         this.sessions = new ArrayList<>();
         this.error_str = "";
@@ -175,6 +179,14 @@ public class Test {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getPosition() {
+        return position;
+    }
+
+    public void setPosition(String position) {
+        this.position = position;
     }
 
     /**

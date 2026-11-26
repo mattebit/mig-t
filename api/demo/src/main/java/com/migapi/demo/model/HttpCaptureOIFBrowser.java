@@ -54,13 +54,30 @@ public class HttpCaptureOIFBrowser {
     )
     private Map<String, String> responseHeaders;
 
-     @Schema(
+    @Schema(
         description = "Protocollo selezionato",
         type = "string",
-        required = false,
+        required = true,
         defaultValue = "OIDC_FEDERATION_1.1"
     )
     private String protocol;
+
+    @Schema(
+        description = "EC o TM",
+        type = "string",
+        required = true,
+        defaultValue = "EC"
+    )
+    private String type;
+
+    @Schema(
+        description = "Tipo di entita federata",
+        type = "string",
+        required = true,
+        defaultValue = "Intermediate"
+    )
+    private String entityFederationType;
+
 
 
     @Schema(
@@ -94,5 +111,11 @@ public class HttpCaptureOIFBrowser {
 
     public String getProtocol() { return protocol; }
     public void setProtocol(String protocol) { this.protocol = protocol; }
+
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+
+    public String getEntityFederationType() { return entityFederationType; }
+    public void setEntityFederationType(String entityFederationType) { this.entityFederationType = entityFederationType; }
 
 }
