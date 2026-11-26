@@ -7,8 +7,8 @@
   "tests": [
     {
       "test": {
-        "name": "Does the Entity configuration contain the iss claim",
-        "description": "In this test, an issued Entity configuration must be taken, decrypted and the presence of the iss claim in it is checked",
+        "name": "Does the ALL send an entity configuration Response containing the sub element in body.payload.trust_mark_owners",
+        "description": "In this test, the entity configuration Response is taken and the presence of sub in body.payload.trust_mark_owners is verified",
         "type": "passive",
         "position": "payload",
         "sessions": [
@@ -16,7 +16,7 @@
         ],
         "operations": [
           {
-            "message type": "Entity Configuration response Intermediate",
+            "message type": "Entity Configuration response",
             "decode operations": [
               {
                 "from": "body",
@@ -25,7 +25,7 @@
                 "checks": [
                   {
                     "in": "payload",
-                    "check": "iss",
+                    "check": "$.trust_mark_owners.*.sub",
                     "is present": "true"
                   }
                 ]

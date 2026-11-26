@@ -1,0 +1,40 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the ALL send an entity configuration Response containing the sub element in body.payload",
+        "description": "In this test, the entity configuration Response is taken and the presence of sub in body.payload is verified",
+        "type": "passive",
+        "position": "payload",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration response",
+            "decode operations": [
+              {
+                "from": "body",
+                "type": "jwt",
+                "decode regex": "[^\\r\\n]*",
+                "checks": [
+                  {
+                    "in": "payload",
+                    "check": "sub",
+                    "is present": "true"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "result": "correct flow session0"
+    }
+  ]
+}

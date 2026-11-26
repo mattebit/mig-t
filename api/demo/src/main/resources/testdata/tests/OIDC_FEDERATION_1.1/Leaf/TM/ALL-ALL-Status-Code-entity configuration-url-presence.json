@@ -1,0 +1,33 @@
+{
+	"test suite": {
+		"name": "Single test",
+		"description": "One test only",
+		"filter messages": true
+	},
+	"tests": [
+		{
+			"test": {
+				"name": "Does the ALL send an entity configuration Response containing the Status-Code element in url",
+				"description": "In this test, the entity configuration Response is taken and the presence of Status-Code in url is verified",
+				"position": "url",
+				"type": "passive",
+				"sessions": [
+					"session0"
+				],
+				"operations": [
+					{
+						"message type": "Entity Configuration Response",
+						"checks": [
+							{
+								"in": "url",
+								"check param": "Status-Code",
+								"is present": true
+							}
+						]
+					}
+				],
+				"result": "correct flow session0"
+			}
+		}
+	]
+}
