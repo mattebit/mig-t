@@ -1,16 +1,26 @@
+# API Spring Boot
 
-Questa è un API Spring Boot
+description
 
-per farla partire posizionarsi da terminale all'interno della cartella api/demo e lanciare comando:
+## Quickstart
+
+While in folder `api/demo`:
+
+```bash
 ./gradlew build
 ./gradlew bootRun
+```
 
-gli endpoint disponibili da testare sono su localhost:8080/swagger-ui.html
+For any modification (e.g., msg_def, tests in `src/main/resources/testdata`) run again both command.
 
-///
+The endpoints will be available to test at `localhost:8080/swagger-ui.html`
 
-se si vuole modificare qualcosa in mig-t
+## Notes
 
-andare in cartella tool, fare le modifiche, in seguito buildare con: mvn install
-copiare il file 'mig-t-beta.jar'(che si trova in tool/target), in api/demo/src/main/java/com/migapi/demo/libs
+If some modification are needed on mig-t, the tool is available in `/tool`. To apply them build it with:
 
+```bash
+ mvn install
+```
+
+Copy the file `mig-t-beta.jar` from `tool/target` to `api/demo/src/main/java/com/migapi/demo/libs`

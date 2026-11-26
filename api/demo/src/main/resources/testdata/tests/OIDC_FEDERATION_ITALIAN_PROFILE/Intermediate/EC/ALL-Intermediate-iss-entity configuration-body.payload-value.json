@@ -9,6 +9,7 @@
       "test": {
         "name": "Does the Entity configuration contain the iss claim as {Sender}",
         "description": "In this test, an issued Entity configuration must be taken, decrypted and the presence of the iss claim as {Sender}is checked",
+        "position": "body",
         "type": "passive",
         "sessions": [
           "session0"
