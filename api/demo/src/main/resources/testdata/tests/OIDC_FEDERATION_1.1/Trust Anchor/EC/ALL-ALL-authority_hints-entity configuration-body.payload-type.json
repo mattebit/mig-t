@@ -1,0 +1,40 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the ALL send an entity configuration Response containing the authority_hints as Array of strings in body.payload",
+        "description": "In this test, the entity configuration Response is taken and authority_hints in body.payload is verified to be Array of strings",
+        "position": "payload",
+        "type": "passive",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration Response",
+            "decode operations": [
+              {
+                "from": "body",
+                "decode param": "[^\\r\\n]*",
+                "type": "jwt",
+                "checks": [
+                  {
+                    "in": "payload",
+                    "check": "$.",
+                    "json schema compliant": "{\"type\": \"object\", \"properties\": {\"authority_hints\": {\"type\": \"array\", \"items\":{\"type\":\"string\"}}}}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "result": "correct flow session0"
+      }
+    }
+  ]
+}

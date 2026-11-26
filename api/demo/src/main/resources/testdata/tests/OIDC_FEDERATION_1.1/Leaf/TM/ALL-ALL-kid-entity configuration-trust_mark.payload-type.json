@@ -1,0 +1,47 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the ALL send an entity configuration Response containing the iss as String in trust_mark.body.payload",
+        "description": "In this test, the entity configuration Response is taken and iss in trust_mark.body.payload is verified to be String",
+        "position": "payload",
+        "type": "passive",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration Response",
+            "decode operations": [
+              {
+                "from": "body",
+                "type": "jwt",
+                "decode regex": "[^\\r\\n]*",
+                "decode operations": [
+                  {
+                    "from": "jwt payload",
+                    "type": "jwt",
+                    "decode param": "$.trust_marks[0].trust_mark",
+                    "checks": [
+                      {
+                        "in": "header",
+                        "check": "$",
+                        "json schema compliant": "{\"type\": \"object\", \"properties\": {\"kid\": {\"type\": \"string\"}}}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "result": "correct flow session0"
+      }
+    }
+  ]
+}

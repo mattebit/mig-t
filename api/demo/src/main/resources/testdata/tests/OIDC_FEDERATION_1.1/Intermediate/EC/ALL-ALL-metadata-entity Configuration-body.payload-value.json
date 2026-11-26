@@ -1,0 +1,40 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the ALL send an entity Configuration Response where {entity_type_identifier} in body.payload satisfies in metadata",
+        "description": "In this test, the entity Configuration Response is taken and is verified that in body.payload {entity_type_identifier} in metadata",
+        "position": "payload",
+        "type": "passive",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration Response",
+            "decode operations": [
+              {
+                "from": "body",
+                "type": "jwt",
+                "decode param": "[^\\r\\n]*",
+                "checks": [
+                  {
+                    "in": "payload",
+                    "check": "metadata",
+                    "is in": "{entity_type_identifier}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "result": "correct flow session0"
+    }
+  ]
+}

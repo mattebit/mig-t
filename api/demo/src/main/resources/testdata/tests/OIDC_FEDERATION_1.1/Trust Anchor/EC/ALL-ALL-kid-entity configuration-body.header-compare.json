@@ -1,0 +1,39 @@
+{
+  "test": {
+    "name": "Does the ALL send an entity configuration Response containing the header.kid == body.payload.jwks[].kid where use==sign in body.header",
+    "description": "In this test, the entity configuration Response is taken and is verified that in body.header header.kid == body.payload.jwks[].kid where use==sign",
+    "position": "body.payload",
+    "type": "passive",
+    "sessions": [
+      "session0"
+    ],
+    "operations": [
+      {
+        "message type": "Entity Configuration Response",
+        "decode operations": [
+          {
+            "from": "body",
+            "decode regex": "[^\\r\\n]*",
+            "type": "jwt",
+            "edits": [
+              {
+                "jwt from": "header",
+                "jwt save": "$.kid",
+                "as": "variable_to_compare"
+              }
+            ],
+            "checks": [
+              {
+                "use variable": "true",
+                "in": "payload",
+                "check": "$.jwks.keys[?@.use=='sign'].kid",
+                "contains": "variable_to_compare"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "result": "correct flow session0"
+  }
+}

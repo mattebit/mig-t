@@ -10,13 +10,13 @@
         "name": "Does the Entity configuration contain the iss claim",
         "description": "In this test, an issued Entity configuration must be taken, decrypted and the presence of the iss claim in it is checked",
         "type": "passive",
-        "position": "body",
+        "position": "payload",
         "sessions": [
           "session0"
         ],
         "operations": [
           {
-            "message type": "Entity Configuration response RP",
+            "message type": "Entity Configuration response",
             "decode operations": [
               {
                 "from": "body",

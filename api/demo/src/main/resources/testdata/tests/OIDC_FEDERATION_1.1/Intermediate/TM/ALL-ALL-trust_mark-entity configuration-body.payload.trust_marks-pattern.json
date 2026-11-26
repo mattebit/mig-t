@@ -1,0 +1,33 @@
+{
+	"test suite": {
+		"name": "Single test",
+		"description": "One test only",
+		"filter messages": true
+	},
+	"tests": [
+		{
+			"test": {
+				"name": "Does the ALL send an entity configuration Response containing the trust_mark as ^[A-Za-z0-9_-]{1,}\\.[A-Za-z0-9_-]{1,}\\.[A-Za-z0-9_-]{1,}$ in body.payload.trust_marks",
+				"description": "In this test, the entity configuration Response is taken and the trust_mark in body.payload.trust_marks is verified to match ^[A-Za-z0-9_-]{1,}\\.[A-Za-z0-9_-]{1,}\\.[A-Za-z0-9_-]{1,}$",
+				"position": "payload",
+				"type": "passive",
+				"sessions": [
+					"session0"
+				],
+				"operations": [
+					{
+						"message type": "Entity Configuration Response",
+						"checks": [
+							{
+								"in": "body.payload",
+								"check": "$",
+								"json schema compliant": "{\"type\":\"object\", \"properties\":{\"trust_marks\":{\"type\":\"array\", \"items\":{\"type\":\"object\", \"properties\":{\"trust_mark\":{\"pattern\":\"^[A-Za-z0-9_-]{1,}\\.[A-Za-z0-9_-]{1,}\\.[A-Za-z0-9_-]{1,}$}}}}}}"
+							}
+						]
+					}
+				],
+				"result": "correct flow session0"
+			}
+		}
+	]
+}

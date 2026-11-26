@@ -7,16 +7,16 @@
   "tests": [
     {
       "test": {
-        "name": "Does the Entity configuration contain the iss claim as {Sender}",
-        "description": "In this test, an issued Entity configuration must be taken, decrypted and the presence of the iss claim as {Sender}is checked",
+        "name": "Does the Entity configuration contain the iss claim as {Receiver}",
+        "description": "In this test, an issued Entity configuration must be taken, decrypted and the presence of the iss claim as {Receiver} is checked",
+        "position": "payload",
         "type": "passive",
-        "position": "body",
         "sessions": [
           "session0"
         ],
         "operations": [
           {
-            "message type": "Entity Configuration response RP",
+            "message type": "Entity Configuration response",
             "decode operations": [
               {
                 "from": "body",
@@ -26,7 +26,7 @@
                   {
                     "in": "payload",
                     "check": "iss",
-                    "is": "ciao"
+                    "is": "{Receiver}"
                   }
                 ]
               }

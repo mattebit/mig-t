@@ -1,0 +1,47 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the ALL send an entity configuration Response where trust_mark.header.typ in trust_mark.body.header satisfies == trust-mark+jwt",
+        "description": "In this test, the entity configuration Response is taken and is verified that in trust_mark.body.header trust_mark.header.typ == trust-mark+jwt",
+        "position": "header",
+        "type": "passive",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration Response",
+            "decode operations": [
+              {
+                "from": "body",
+                "type": "jwt",
+                "decode regex": "[^\\r\\n]*",
+                "decode operations": [
+                  {
+                    "from": "jwt payload",
+                    "type": "jwt",
+                    "decode param": "$.trust_mark",
+                    "checks": [
+                      {
+                        "in": "header",
+                        "check": "typ",
+                        "is in": "trust-mark+jwt"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "result": "correct flow session0"
+      }
+    }
+  ]
+}

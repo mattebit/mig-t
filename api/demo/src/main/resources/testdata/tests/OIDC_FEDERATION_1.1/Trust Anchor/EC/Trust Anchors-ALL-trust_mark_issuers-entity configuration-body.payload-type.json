@@ -1,0 +1,40 @@
+{
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the Trust Anchors send an entity configuration Response containing the trust_mark_issuers as JSON Object where each key is a string (url) and each value is an array. in body.payload",
+        "description": "In this test, the entity configuration Response is taken and trust_mark_issuers in body.payload is verified to be JSON Object where each key is a string (url) and each value is an array",
+        "position": "payload",
+        "type": "passive",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
+          {
+            "message type": "Entity Configuration Response",
+            "decode operations": [
+              {
+                "from": "body",
+                "decode param": "[^\\r\\n]*",
+                "type": "jwt",
+                "checks": [
+                  {
+                    "in": "payload",
+                    "check": "$.trust_mark_issuers",
+                    "json schema compliant": "{\"type\": \"object\",\"patternProperties\": {\"^https://[A-Za-z0-9.-]+(:\\d+)?(/[^?#]*)?(\\?[^#]*)?$\": {\"type\": \"array\",\"items\": {\"type\": \"string\",\"format\": \"uri\",\"pattern\": \"^https://[A-Za-z0-9.-]+(:\\d+)?(/[^?#]*)?(\\?[^#]*)?$\"}}},\"additionalProperties\": false}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "result": "correct flow session0"
+      }
+    }
+  ]
+}

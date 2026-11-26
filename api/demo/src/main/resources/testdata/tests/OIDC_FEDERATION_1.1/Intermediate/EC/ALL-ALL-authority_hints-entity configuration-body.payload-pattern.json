@@ -1,0 +1,33 @@
+{
+	"test suite": {
+		"name": "Single test",
+		"description": "One test only",
+		"filter messages": true
+	},
+	"tests": [
+		{
+			"test": {
+				"name": "Does the ALL send an entity configuration Response containing the authority_hints as ^https://[A-Za-z0-9.-]+(:\\d+)?(/[^?#]*)?(\\?[^#]*)?$ in body.payload",
+				"description": "In this test, the entity configuration Response is taken and the authority_hints in body.payload is verified to match ^https://[A-Za-z0-9.-]+(:\\d+)?(/[^?#]*)?(\\?[^#]*)?$",
+				"position": "payload",
+				"type": "passive",
+				"sessions": [
+					"session0"
+				],
+				"operations": [
+					{
+						"message type": "Entity Configuration Response",
+						"checks": [
+							{
+								"in": "body.payload",
+								"check": "$",
+								"json schema compliant": "{\"type\":\"object\", \"properties\":{\"authority_hints\":{\"type\":\"array\", \"items\": {\"type\":\"string\", \"format\":\"uri\", \"pattern\":\"^https://[A-Za-z0-9.-]+(:\\d+)?(/[^?#]*)?(\\?[^#]*)?$\"}}}}"
+							}
+						]
+					}
+				],
+				"result": "correct flow session0"
+			}
+		}
+	]
+}
