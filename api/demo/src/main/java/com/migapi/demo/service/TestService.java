@@ -165,8 +165,8 @@ public class TestService {
                             url = url.substring(0, index);
                         }
                         String rawJsonString = testJson.toString();
-                        if (rawJsonString.contains("{Sender}")) {
-                            rawJsonString = rawJsonString.replace("{Sender}", url);
+                        if (rawJsonString.contains("{Receiver}")) {
+                            rawJsonString = rawJsonString.replace("{Receiver}", url);
                             testJson = new JSONObject(rawJsonString); 
                         } else if (rawJsonString.contains("{entity_id}")) {
                             rawJsonString = rawJsonString.replace("{entity_id}", url);
