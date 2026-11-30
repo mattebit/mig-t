@@ -1,39 +1,48 @@
 {
-  "test": {
-    "name": "Does the ALL send an entity configuration Response containing the entity configuration.body.payload.iss == entity configuration.body.payload.sub in body.payload",
-    "description": "In this test, the entity configuration Response is taken and is verified that in body.payload entity configuration.body.payload.iss == entity configuration.body.payload.sub",
-    "position": "body.payload",
-    "type": "passive",
-    "sessions": [
-      "session0"
-    ],
-    "operations": [
-      {
-        "message type": "Entity Configuration Response",
-        "decode operations": [
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "Does the ALL send an entity configuration Response containing the entity configuration.body.payload.iss == entity configuration.body.payload.sub in body.payload",
+        "description": "In this test, the entity configuration Response is taken and is verified that in body.payload entity configuration.body.payload.iss == entity configuration.body.payload.sub",
+        "position": "payload",
+        "type": "passive",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
           {
-            "from": "body",
-            "decode regex": "[^\\r\\n]*",
-            "type": "jwt",
-            "edits": [
+            "message type": "Entity Configuration Response",
+            "decode operations": [
               {
-                "jwt from": "payload",
-                "jwt save": "$.iss",
-                "as": "variable_to_compare"
-              }
-            ],
-            "checks": [
-              {
-                "use variable": "true",
-                "in": "payload",
-                "check": "$.sub",
-                "contains": "variable_to_compare"
+                "from": "body",
+                "decode regex": "[^\\r\\n]*",
+                "type": "jwt",
+                "edits": [
+                  {
+                    "jwt from": "payload",
+                    "jwt save": "$.iss",
+                    "as": "variable_to_compare"
+                  }
+                ],
+                "checks": [
+                  {
+                    "use variable": "true",
+                    "in": "payload",
+                    "check": "$.sub",
+                    "contains": "variable_to_compare"
+                  }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "result": "correct flow session0"
       }
-    ],
-    "result": "correct flow session0"
-  }
+    }
+  ]
 }

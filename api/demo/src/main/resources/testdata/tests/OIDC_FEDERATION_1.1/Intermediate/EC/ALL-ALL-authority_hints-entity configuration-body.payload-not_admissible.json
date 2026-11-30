@@ -26,7 +26,7 @@
                   {
                     "in": "payload",
                     "check": "$.authority_hints",
-                    "is not in": "[]"
+                    "is not": "[]"
                   }
                 ]
               }

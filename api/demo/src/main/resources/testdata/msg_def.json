@@ -63,7 +63,41 @@
 			]
 		},
 		{
-			"name": "Entity Configuration Request",
+			"name": "Entity Configuration Request Leaf",
+			"is request": true,
+			"response name": "Entity Configuration Response",
+			"checks": [
+				{
+					"in": "url",
+					"check": "/.well-known/openid-federation",
+					"is present": "true"
+				},
+				{
+					"in": "head",
+					"check param": "Host",
+					"contains": "relying-party.org:8001"
+				}
+			]
+		},
+		{
+			"name": "Entity Configuration Request Intermediate",
+			"is request": true,
+			"response name": "Entity Configuration Response",
+			"checks": [
+				{
+					"in": "url",
+					"check": "/.well-known/openid-federation",
+					"is present": "true"
+				},
+				{
+					"in": "head",
+					"check param": "Host",
+					"contains": "relying-party.org:8001"
+				}
+			]
+		},
+		{
+			"name": "Entity Configuration Request Trust Anchor",
 			"is request": true,
 			"response name": "Entity Configuration Response",
 			"checks": [

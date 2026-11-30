@@ -26,7 +26,7 @@
                   {
                     "in": "header",
                     "check": "$.alg",
-                    "is not in": "none"
+                    "is not": "none"
                   }
                 ]
               }

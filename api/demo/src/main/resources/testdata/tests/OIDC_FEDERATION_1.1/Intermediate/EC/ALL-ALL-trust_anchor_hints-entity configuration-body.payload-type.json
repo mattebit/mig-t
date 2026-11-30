@@ -25,7 +25,7 @@
                 "checks": [
                   {
                     "in": "payload",
-                    "check": "$.",
+                    "check": "$",
                     "json schema compliant": "{\"type\": \"object\", \"properties\": {\"trust_anchor_hints\": {\"type\": \"array\", \"items\":{\"type\":\"string\"}}}}"
                   }
                 ]

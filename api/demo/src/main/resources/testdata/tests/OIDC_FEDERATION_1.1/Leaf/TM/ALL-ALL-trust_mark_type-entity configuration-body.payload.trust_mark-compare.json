@@ -1,56 +1,65 @@
 {
-  "test": {
-    "name": "var0",
-    "description": "var1",
-    "position": "body.payload",
-    "type": "active",
-    "sessions": [
-      "session0"
-    ],
-    "operations": [
-      {
-        "message type": "Entity Configuration Response",
-        "decode operations": [
+  "test suite": {
+    "name": "Single test",
+    "description": "One test only",
+    "filter messages": true
+  },
+  "tests": [
+    {
+      "test": {
+        "name": "var0",
+        "description": "var1",
+        "position": "body.payload",
+        "type": "active",
+        "sessions": [
+          "session0"
+        ],
+        "operations": [
           {
-            "from": "body",
-            "decode regex": "[^\\r\\n]*",
-            "type": "jwt",
-            "edits": [
-              {
-                "jwt from": "payload",
-                "jwt save": "trust_mark_type",
-                "as": "variable_to_compare"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "message type": "Entity Configuration Response",
-        "decode operations": [
-          {
-            "from": "body",
-            "decode regex": "[^\\r\\n]*",
-            "type": "jwt",
+            "message type": "Entity Configuration Response",
             "decode operations": [
               {
-                "from": "jwt payload",
+                "from": "body",
+                "decode regex": "[^\\r\\n]*",
                 "type": "jwt",
-                "decode param": "$.trust_marks[0].trust_mark",
-                "checks": [
+                "edits": [
                   {
-                    "use variable": "true",
-                    "in": "payload",
-                    "check": "trust_mark_type",
-                    "contains": "variable_to_compare"
+                    "jwt from": "payload",
+                    "jwt save": "trust_mark_type",
+                    "as": "variable_to_compare"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "message type": "Entity Configuration Response",
+            "decode operations": [
+              {
+                "from": "body",
+                "decode regex": "[^\\r\\n]*",
+                "type": "jwt",
+                "decode operations": [
+                  {
+                    "from": "jwt payload",
+                    "type": "jwt",
+                    "decode param": "$.trust_marks[0].trust_mark",
+                    "checks": [
+                      {
+                        "use variable": "true",
+                        "in": "payload",
+                        "check": "trust_mark_type",
+                        "contains": "variable_to_compare"
+                      }
+                    ]
                   }
                 ]
               }
             ]
           }
-        ]
+        ],
+        "result": "correct flow session0"
       }
-    ],
-    "result": "correct flow session0"
-  }
+    }
+  ]
 }
