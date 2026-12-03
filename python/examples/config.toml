@@ -1,0 +1,29 @@
+# Example configuration for `migt proxy` (mitmdump launcher).
+#
+# Usage:
+#   PYTHONPATH=python/src python -m migt proxy --config examples/config.toml
+#
+# Every key is optional; command-line flags override nothing here — the config
+# file provides the values when flags are absent.
+
+# Message-definition files (msg_def.json), repeatable list.
+msg_def = ["testdata/headless/msg_def.json"]
+
+# Test suites executed passively on every completed exchange.
+suites = [
+    "testdata/headless/tests/test_presence.json",
+    "testdata/headless/tests/test_exp_presence.json",
+]
+
+listen_host = "127.0.0.1"
+listen_port = 8080
+
+# Port-per-session compatibility mode (Java `Session.port`): each session name
+# maps to a distinct mitmproxy listener port. Point the client for session `s1`
+# at that port; flows on unknown ports are recorded unscoped and never touched.
+[session_ports]
+s1 = 8081
+s2 = 8082
+
+# Passive execution is on by default; set `no_passive = true` on the command
+# line (or `passive = false` here in a future version) to record only.

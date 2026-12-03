@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "migt"
+version = "1.0.0"
+description = "MIG-T test engine (Python migration): parser, passive engine, mitmproxy adapter"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "claudio" }]
+keywords = ["pentesting", "oidc", "oauth2", "openid-federation", "mitmproxy", "security-testing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+# Intentionally no runtime dependencies: the parser/domain engine is stdlib-only.
+# Docker image, SBOM and CI are deferred: this is a prototype (see
+# docs/MIGRATION_GUIDE.md, "Prototype limitations").
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+proxy = ["mitmproxy>=10"]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+browser = ["playwright>=1.45"]
+
+[project.scripts]
+migt = "migt.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/migt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
